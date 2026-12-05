@@ -27,6 +27,7 @@ Claude Codeのプロンプトで実行します。スキルは`vv-reporter:vv-re
 ```
 
 更新：
+
 ```bash
 claude plugin marketplace update petamorikei
 claude plugin update vv-reporter@petamorikei
@@ -35,11 +36,13 @@ claude plugin update vv-reporter@petamorikei
 #### `gh skill`で（Claude Code以外のエージェントにも入れられます）
 
 [GitHub CLI](https://cli.github.com/)の`gh skill`でインストールします（`--agent claude-code`なら`~/.claude/skills/vv-reporter/`に入ります）：
+
 ```bash
 gh skill install petamorikei/claude-plugins plugins/vv-reporter/skills/vv-reporter --agent claude-code --scope user
 ```
 
 更新：
+
 ```bash
 gh skill update --all
 ```
