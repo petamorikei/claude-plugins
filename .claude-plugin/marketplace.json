@@ -1,7 +1,9 @@
 {
   "name": "petamorikei",
   "description": "petamorikeiのClaude向けプラグイン集",
-  "owner": { "name": "petamorikei" },
+  "owner": {
+    "name": "petamorikei"
+  },
   "plugins": [
     {
       "name": "vp-reporter",
@@ -12,6 +14,11 @@
       "name": "vv-reporter",
       "source": "./plugins/vv-reporter",
       "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル"
+    },
+    {
+      "name": "tool-hints",
+      "source": "./plugins/tool-hints",
+      "description": "使わせたくないコマンド（find、grep、npm、npx、python3）を止め、代わりの方法を添えて返すMod"
     }
   ]
 }
