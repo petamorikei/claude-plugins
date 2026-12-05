@@ -167,20 +167,28 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 - 本番の設定との組み合わせ: `claude -p --plugin-dir plugins/tool-hints`で、`permissions.deny`のある実際の設定のもと`find`を実行させ、Modの拒否メッセージがモデルに届くことを確認した（デバッグログでも、Modが`next()`を呼ばずに答え、下の処理は何も動かなかったことを確認）。Modの`tool.call`は本体の権限チェックより先に動く。
 - 型検査: TypeScript 7.0.2で、スキルに付いている型定義を使った一時的な`tsconfig.json`から検査が通ることを確認した。リポジトリの`bun run typecheck`は、`mise run types`で型定義を配置するまでtool-hintsを飛ばす（`stop-check.sh`の型検査もそれまでは働かない）。
 
-### voice-done（Mod）
+### voice-done（Mod、vp-reporter/vv-reporterに同梱）
 
 ターンが終わったときに、最終回答を短く要約して読み上げる。
 
-- `turn.complete`で、`e.reason === 'answer'`かつ`e.agentId === undefined`（メインのターン）のときだけ動かす。今の`Stop`フックと同じタイミング。
-  - 中断、拒否、エラーで止まったときに読み上げを分けるかは任意。
-- `$.model.complete`（Haiku程度のモデル）で、最終回答から読み上げ用の要約を作る（カタカナに変換し、20字程度にまとめる）。
-- `$.process.spawn`で`vpsay --bg`（メイン機）または`vvsay --bg --queue`（デスクトップ機）を呼ぶ。どちらを使うかは`userConfig`か実行時の判定で切り替える。
-- ターンの終わりを遅らせないよう、要約と読み上げは待たずに後で実行する。
-- 途中経過の報告は今まで通りモデル（vp-reporter/vv-reporterのスキル）に任せる。フックが受け取れるのはツール名とコマンド文字列だけで、作業の意図を伝えられず、報告の質が落ちるため。
+- 置き場所: 独立したプラグインにせず、vp-reporterとvv-reporterの各プラグインに、スキルと並べてフック（Mod）として入れた（v1.1.0）。
+  - 口調ファイル（`skills/<name>/characters/*.md`）と、キャラクターを調べるスクリプト（`skills/<name>/scripts/voice-profile.sh`）を、同じプラグインの中（`$.plugin.root`）から確実に読めるため。
+  - メイン機はvp、ほかはvvという切り替えが、どちらのプラグインを有効にするかで決まる（`userConfig`が要らない）。
+  - その代わり、Claude Codeへはレポーターを`gh skill`ではなくプラグインとして入れる（スキル名が`vp-reporter:vp-reporter`になる）。`gh skill`で入れた場合はスキルだけが入り、読み上げはない。
+- ファイル構成: `hooks/register.ts`、`hooks/voice-done.ts`、`hooks/hooks.json`、`tests/voice-done.test.ts`は2つのプラグインで同じ中身にし、違い（読み上げコマンド、スクリプトの場所、決まった文）は`hooks/config.ts`に置く。コミット時にprekが`scripts/check-shared.sh`で2つを照合する（プラグインは自分のフォルダの外のファイルを読み込めないため、共通のファイルを1か所に置けない）。
+- 動き:
+  - `turn.complete`で、`e.reason === "answer"`かつ`e.agentId === undefined`（メインのターン）かつ回答が空でないときだけ動かす。中断、拒否、エラー、サブエージェントやチームメイトのターンは読まない。
+  - ターンの終わりを遅らせないよう、`$.clock.after(0, ...)`で後から実行する。
+  - `voice-profile.sh`を`$.process.run`で実行して口調ファイルを得て、`$.model.complete`（`haiku`、20秒で打ち切り）で最終回答（先頭8,000字）を60字以内の読み上げ文にまとめる。英単語はカタカナに直させ、コード、パス、URLは含めない。
+  - `vpsay --bg <文>`または`vvsay --bg --queue <文>`で読み上げる。要約を作れなかったときは決まった文（vp: 「作業が完了したわよ」、vv: 「作業が完了しました」）を読む。失敗しても会話には影響させない。
+  - `claude -p`では、読み上げの前にプロセスが終わることがある（`$.session.waitUntil`は使っていない。自動化した実行で読み上げないのは、むしろ望ましいと考えた）。
+- テスト（各8件）: `mock.clock`で時計を進め、`process.run`と`model.complete`を差し替えて、読み上げるコマンドと、読み上げないターンを確かめる。
+- 途中経過の報告は今まで通りモデル（スキル）に任せる。フックが受け取れるのはツール名とコマンド文字列だけで、作業の意図を伝えられず、報告の質が落ちるため。
 - 導入するときに併せて行うこと:
+  - Claude Codeへのレポーターの入れ方を、`gh skill`からプラグイン（`vp-reporter@petamorikei`）に切り替える。`~/.claude/skills/vp-reporter`を消し（二重読み込みを防ぐ）、dotfilesの`gh skill install ... --agent claude-code`のフックを外す。
+  - 許可ルール`Skill(vp-reporter)`を`Skill(vp-reporter:vp-reporter)`に、CLAUDE.mdのスキル名を合わせる。
   - dotfilesのテンプレートから、`Stop`フックの`vpsay "作業が完了したわよ！"`を削除する。
   - CLAUDE.mdに「最後の完了報告はフックが行うので不要」と書き足す（モデルの報告と二重にならないようにする）。
-- 未決事項: 要約の口調。vp-reporterは夏色花梨の口調で固定、vv-reporterは`vvsay`の設定（`default_preset`）からキャラクターを取得している。
 
 ### linear-band（Mod）
 

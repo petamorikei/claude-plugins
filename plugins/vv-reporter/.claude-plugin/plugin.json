@@ -1,7 +1,9 @@
 {
   "name": "vv-reporter",
-  "version": "1.0.0",
-  "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル",
-  "author": { "name": "petamorikei" },
+  "version": "1.1.0",
+  "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル。Claude Codeのプラグインとして入れると、ターンの終わりに完了報告も読み上げる",
+  "author": {
+    "name": "petamorikei"
+  },
   "license": "MIT"
 }
