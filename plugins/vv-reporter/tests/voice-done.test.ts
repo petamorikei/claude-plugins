@@ -88,6 +88,7 @@ describe("それ以外のターンは読み上げない", () => {
   const cases: [string, Partial<TurnCompleteInput>][] = [
     ["中断", { reason: "aborted", isAborted: true }],
     ["エラー", { reason: "error" }],
+    ["拒否", { reason: "refusal" }],
     ["サブエージェント", { agentId: "agent-1" }],
     ["空の回答", { answer: "  " }],
   ];
