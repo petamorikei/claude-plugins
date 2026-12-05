@@ -90,6 +90,7 @@ claude plugin install tool-hints@petamorikei
   - Modは独自の環境で動き、NodeもDOMもない（`URL`、`TextEncoder`、`AbortController`、`crypto.subtle`などのWeb APIはある）。外の世界には`$`（`$.fs`、`$.process`、`$.model`など）を通して触る。
   - 読み込めるのはプラグイン自身のファイルだけで、`import`宣言で読む（`require`なし。`import()`を含むモジュールは読み込まれない）。npmのパッケージは実行時に使えない。
   - `'claude-code'`からは型だけを`import type`する（実行時は空）。
+  - `$`を、フックのあるファイルの外へ渡すときは、渡す先を関数宣言（`function speak($) { ... }`）にする。別ファイルのアロー関数（関数式）に渡すと、モジュールが読み込まれない（エンジンが静的に調べる）。`$`は呼び出す場所で`$.noun.event(...)`と書き、`on`は`on("<event>", hook)`の形で呼ぶ。このリポジトリでは、フックと`$`を使う処理を同じファイルに置いている。
 - 型定義はエンジンが書く。対話セッションでModを読み込んだとき（`--plugin-dir`など）だけ、`<mod>/.claude-plugin/types/`へ、APIと組み込みツールの型、つながっているMCPツールの型、`tsconfig.json`が置かれる（エンジンがそこに`.gitignore`も置く）。Mod自身の`tsconfig.json`はそれを`extends`する。
   - `claude plugin validate`と`claude plugin test`では配置されないことを確認済み。
   - インストール済みのプラグインとして読み込んだときも配置されない（リファレンスによる）。
