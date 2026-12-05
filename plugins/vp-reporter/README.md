@@ -25,9 +25,27 @@ vpsay --list-presets   # (default) の付いたプリセットのナレーター
 
 ### Claude Codeへの追加
 
-[GitHub CLI](https://cli.github.com/)の`gh skill`でインストールします（`~/.claude/skills/vp-reporter/`に入ります）：
+次のどちらかの方法でインストールします。同じマシンで両方を使うと、同じスキルが二重に読み込まれます。
+
+#### Claude Codeのプラグインとして
+
+Claude Codeのプロンプトで実行します。スキルは`vp-reporter:vp-reporter`という名前で読み込まれます。
+
+```
+/plugin install vp-reporter --marketplace petamorikei/claude-plugins
+```
+
+更新：
 ```bash
-gh skill install petamorikei/vp-reporter vp-reporter --agent claude-code --scope user
+claude plugin marketplace update petamorikei
+claude plugin update vp-reporter@petamorikei
+```
+
+#### `gh skill`で（Claude Code以外のエージェントにも入れられます）
+
+[GitHub CLI](https://cli.github.com/)の`gh skill`でインストールします（`--agent claude-code`なら`~/.claude/skills/vp-reporter/`に入ります）：
+```bash
+gh skill install petamorikei/claude-plugins plugins/vp-reporter/skills/vp-reporter --agent claude-code --scope user
 ```
 
 更新：

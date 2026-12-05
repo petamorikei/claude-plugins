@@ -16,9 +16,27 @@ vvsay --list-presets   # (default) の付いたプリセットのキャラクタ
 
 ### Claude Codeへの追加
 
-[GitHub CLI](https://cli.github.com/)の`gh skill`でインストールします（`~/.claude/skills/vv-reporter/`に入ります）：
+次のどちらかの方法でインストールします。同じマシンで両方を使うと、同じスキルが二重に読み込まれます。
+
+#### Claude Codeのプラグインとして
+
+Claude Codeのプロンプトで実行します。スキルは`vv-reporter:vv-reporter`という名前で読み込まれます。
+
+```
+/plugin install vv-reporter --marketplace petamorikei/claude-plugins
+```
+
+更新：
 ```bash
-gh skill install petamorikei/vv-reporter vv-reporter --agent claude-code --scope user
+claude plugin marketplace update petamorikei
+claude plugin update vv-reporter@petamorikei
+```
+
+#### `gh skill`で（Claude Code以外のエージェントにも入れられます）
+
+[GitHub CLI](https://cli.github.com/)の`gh skill`でインストールします（`--agent claude-code`なら`~/.claude/skills/vv-reporter/`に入ります）：
+```bash
+gh skill install petamorikei/claude-plugins plugins/vv-reporter/skills/vv-reporter --agent claude-code --scope user
 ```
 
 更新：

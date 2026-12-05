@@ -8,9 +8,11 @@ Claude向けの自作プラグイン（主にMods）を配布するリポジト�
 - マーケットプレイス名: `petamorikei`
   - マーケットプレイス名は各マシンの`~/.claude/plugins/known_marketplaces.json`で区別されるローカルな名前で、グローバルに一意である必要はない。
   - 発行元名として使い、自作プラグイン全体の窓口にする。Mods以外のプラグインも載せられるので、名前に`mods`は入れない。
-- 範囲: Claude専用。
+- 範囲: Claude向けのプラグインを集める。
   - Modsは本質的にClaude Codeのエンジン（`$`、`on(...)`）上で動くので、汎用にする余地がない。
-  - 複数のエージェントで使える汎用のもの（Agent Skills、`SKILL.md`）は、このリポジトリに入れず`gh skill`で配る。`vp-reporter`と`vv-reporter`は今の各リポジトリ（`petamorikei/vp-reporter`など）に残す。
+  - Agent Skills（`SKILL.md`）もプラグインとして収録する。`vp-reporter`と`vv-reporter`は、元のリポジトリ（`petamorikei/vp-reporter`、`petamorikei/vv-reporter`）から履歴付きで`plugins/`に取り込んだ。
+  - スキルは`plugins/<name>/skills/<name>/SKILL.md`に置く。この配置は、Claude Codeのプラグインのスキルとしても、`gh skill`（Agent Skillsの仕様の`skills/*/SKILL.md`を、入れ子の場所でも見つける）からも読める。そのため、Claude Code以外のエージェントへの配布（`gh skill install petamorikei/claude-plugins plugins/<name>/skills/<name>`）も失わない。
+  - 同じマシンで両方の経路から入れると、スキルが二重に読み込まれる。Claude Codeにはどちらか一方で入れる。プラグインとして入れたスキルは`<plugin>:<skill>`（例: `vp-reporter:vp-reporter`）という名前になるので、CLAUDE.mdのスキル名や許可ルール（`Skill(vp-reporter)`）もそれに合わせる。
   - 名前に`code`を入れないのは、プラグインの仕組みがClaude Code専用ではない（デスクトップアプリやCoworkでも扱える）ため。公式も`anthropics/claude-plugins-official`。
 - 構成: プラグインを集約した1つのリポジトリにする。
 
@@ -19,9 +21,11 @@ claude-plugins/
 ├── .claude-plugin/marketplace.json   # name: "petamorikei"
 ├── docs/design.md
 └── plugins/
-    ├── tool-hints/
-    ├── voice-done/
-    └── linear-band/
+    ├── vp-reporter/   # スキル（.claude-plugin/plugin.json、skills/vp-reporter/）
+    ├── vv-reporter/   # スキル
+    ├── tool-hints/    # Mod（予定）
+    ├── voice-done/    # Mod（予定）
+    └── linear-band/   # Mod（予定）
 ```
 
 - 1つのプラグインに1つのフォルダ。1つのModが壊れても、ほかを巻き込まないようにする。
@@ -56,16 +60,35 @@ claude plugin install tool-hints@petamorikei
 
 ## 開発の流れ
 
+開発用のマシンでは、GitHubではなく作業フォルダそのものをマーケットプレイスとして登録する（`claude plugin marketplace add ~/Workspace/claude-plugins`）。`source`が相対パスのプラグインは、インストール時のコピーではなく作業フォルダから直接読まれる。編集してから`/reload-plugins`を実行すれば、再インストールもバージョンの更新もなしに反映される。読み直すのは`/reload-plugins`を実行したセッションだけなので、作業中のほかのセッションに勝手に反映されることもない。
+
 1. `plugins/<name>/`で編集する。
 2. 静的な検査を行う。
-   - `claude plugin validate plugins/<name>`
-   - `tsc -p plugins/<name>`
-   - `claude plugin test plugins/<name>`
-3. `claude --plugin-dir ~/Workspace/claude-plugins/plugins/<name>`で起動したセッションで、実際の動きを確かめる。インストール済みの同じプラグインがあるときは、`claude plugin disable`で止めてから試す（同じ名前が二重に読み込まれたときの挙動は未確認）。
-4. `version`を上げてpushする。
+   - `claude plugin validate .`（マーケットプレイス全体）と`claude plugin validate plugins/<name>`
+   - `tsc -p plugins/<name>`（Mod）
+   - `claude plugin test plugins/<name>`（Mod）
+3. `/reload-plugins`で読み直して、実際の動きを確かめる。インストールしていないプラグインは、`claude --plugin-dir plugins/<name>`で起動したセッションで試す。
+4. `version`を上げてpushする（ほかのマシンは`claude plugin update`で新しい版を取る）。
 5. pushする前に、鍵や認証情報が紛れていないかをスキャンする。
 
 `CLAUDE_CODE_PLUGIN_DIRS`で作業フォルダを直接読み込む方法は採らない。作業フォルダは開いている全セッションから監視されるので、編集中の保存が作業中のセッションにまで反映されてしまうため。
+
+## Modの作り方（公式の想定）
+
+- Mod専用の雛形を作るコマンドはない。`claude plugin init`が作るのは別の種類のプラグイン（コマンド型のhooks、`~/.claude/skills/<name>/`）。Modは次のファイルを直接書く。
+  - `.claude-plugin/plugin.json`
+  - `hooks/hooks.json`（`{ "modules": ["./register.tsx"] }`）
+  - `hooks/register.tsx`（または`.ts`）。`export const register: Register = (on, options) => { ... }`
+  - `$.state`を使う場合は`types/index.d.ts`（型の契約）。`plugin.json`の`"types"`に書く。
+  - テストは`*.test.ts`/`*.test.tsx`。
+- 手本は`plugin-authoring`スキルに付いている例（`pane.tsx`、`band.tsx`、`tool-call.ts`、`menu.tsx`、`look.ts`とそのテスト）。
+- Bunなどのプロジェクトにはしない。ビルドの工程はなく、TypeScriptはエンジンがそのまま読む。
+  - Modは独自の環境で動き、NodeもDOMもない（`URL`、`TextEncoder`、`AbortController`、`crypto.subtle`などのWeb APIはある）。外の世界には`$`（`$.fs`、`$.process`、`$.model`など）を通して触る。
+  - 読み込めるのはプラグイン自身のファイルだけで、`import`宣言で読む（`require`なし。`import()`を含むモジュールは読み込まれない）。npmのパッケージは実行時に使えない。
+  - `'claude-code'`からは型だけを`import type`する（実行時は空）。
+- 型定義はエンジンが書く。Modを読み込むたびに`<mod>/.claude-plugin/types/`へ、APIと組み込みツールの型、つながっているMCPツールの型、`tsconfig.json`が置かれる（エンジンがそこに`.gitignore`も置く）。Mod自身の`tsconfig.json`はそれを`extends`する。
+- 検査に使う外部ツールは`tsc`（TypeScript 5.4以上）だけ。テストは`claude plugin test`が`'claude-code/testing'`のキットで実行するので、`bun test`やVitestは使わない。
+- このリポジトリでは、`tsc`を固定するために、ルートに開発用の`package.json`（bun）を置くかどうかを検討する。置くとしても、各プラグインのフォルダには`package.json`を置かない。
 
 ## 共通の設計原則
 
@@ -135,7 +158,8 @@ claude plugin install tool-hints@petamorikei
 
 ## 未確認事項
 
-- インストール済みのプラグインと同じ名前を`--plugin-dir`でも読み込んだときの挙動（優先されるのはどちらか、二重に動くか）。
+- インストール済みのプラグインと同じ名前を`--plugin-dir`でも読み込んだときの挙動（開発用のマシンでは作業フォルダをマーケットプレイスにするので、普段は問題にならない）。
+- `gh skill install petamorikei/claude-plugins plugins/<name>/skills/<name>`が、pushした後のリポジトリから実際に入るか（手元では`gh skill install --from-local .`で2つのスキルが見つかることを確認済み）。
 - サードパーティのマーケットプレイスに自動更新があるか。
 - `settings.json`の`extraKnownMarketplaces`に書くだけで、新しいマシンに自動で導入されるか。
 - `petamorikei`が`marketplace add`のときに予約名として弾かれないか（`claude plugin validate`は通ることを確認済み）。

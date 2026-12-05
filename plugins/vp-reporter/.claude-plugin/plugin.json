@@ -1,0 +1,7 @@
+{
+  "name": "vp-reporter",
+  "version": "1.0.0",
+  "description": "vpsay（VOICEPEAK）で作業の進捗と結果を音声で報告するスキル",
+  "author": { "name": "petamorikei" },
+  "license": "MIT"
+}

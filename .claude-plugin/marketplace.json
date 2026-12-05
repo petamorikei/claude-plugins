@@ -1,0 +1,17 @@
+{
+  "name": "petamorikei",
+  "description": "petamorikeiのClaude向けプラグイン集",
+  "owner": { "name": "petamorikei" },
+  "plugins": [
+    {
+      "name": "vp-reporter",
+      "source": "./plugins/vp-reporter",
+      "description": "vpsay（VOICEPEAK）で作業の進捗と結果を音声で報告するスキル"
+    },
+    {
+      "name": "vv-reporter",
+      "source": "./plugins/vv-reporter",
+      "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル"
+    }
+  ]
+}
