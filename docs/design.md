@@ -185,11 +185,12 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
   - `claude -p`では、読み上げの前にプロセスが終わることがある（`$.session.waitUntil`は使っていない。自動化した実行で読み上げないのは、むしろ望ましいと考えた）。
 - テスト（各8件）: `mock.clock`で時計を進め、`process.run`と`model.complete`を差し替えて、読み上げるコマンドと、読み上げないターンを確かめる。
 - 途中経過の報告は今まで通りモデル（スキル）に任せる。フックが受け取れるのはツール名とコマンド文字列だけで、作業の意図を伝えられず、報告の質が落ちるため。
-- 導入するときに併せて行うこと:
-  - Claude Codeへのレポーターの入れ方を、`gh skill`からプラグイン（`vp-reporter@petamorikei`）に切り替える。`~/.claude/skills/vp-reporter`を消し（二重読み込みを防ぐ）、dotfilesの`gh skill install ... --agent claude-code`のフックを外す。
-  - 許可ルール`Skill(vp-reporter)`を`Skill(vp-reporter:vp-reporter)`に、CLAUDE.mdのスキル名を合わせる。
-  - dotfilesのテンプレートから、`Stop`フックの`vpsay "作業が完了したわよ！"`を削除する。
-  - CLAUDE.mdに「最後の完了報告はフックが行うので不要」と書き足す（モデルの報告と二重にならないようにする）。
+- 導入（メイン機は済み。dotfilesの`b7ca480`）:
+  - Claude Codeへのvp-reporterの入れ方を、`gh skill`からプラグイン（`vp-reporter@petamorikei`）に切り替えた。`~/.claude/skills/vp-reporter`を消し（二重読み込みを防ぐ）、dotfilesの`config.main.toml`のフックは`gh skill install`から、そのフォルダを消す処理に変えた。
+  - 許可ルール`Skill(vp-reporter)`を`Skill(vp-reporter:vp-reporter)`にし、CLAUDE.mdのスキル名を合わせた。
+  - dotfilesのテンプレートで、メイン機の`Stop`フックから`vpsay "作業が完了したわよ！"`を外した。
+  - CLAUDE.mdに「最後の完了報告はフックが行うので省く」と書き足した（モデルの報告と二重にならないようにする）。
+  - ほかのデスクトップ機（vv-reporter）は今まで通り（`gh skill`、`Stop`フックの決まった文）。このリポジトリをGitHubに置いた後、同じ手順で切り替える。
 
 ### linear-band（Mod）
 
