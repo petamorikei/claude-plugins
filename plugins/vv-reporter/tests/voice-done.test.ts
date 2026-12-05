@@ -3,7 +3,7 @@
 import type { ModelCompleteResult, On, ProcessRunResult, TurnCompleteInput } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import { config } from "../hooks/config";
-import { buildPrompt, toSpokenLine } from "../hooks/voice-done";
+import { buildPrompt, composeLine, toSpokenLine } from "../hooks/voice-done";
 
 type World = {
   prompts: string[];
@@ -34,7 +34,10 @@ const EMPTY_REPLY: ModelCompleteResult = {
 };
 
 // テストの`on`はすべてのプラグインの下に入る。`$`の呼び出しに答えるときは`{ value }`で包む。
-const stub = (on: On, reply: ModelCompleteResult = answered("「テストが完了したわよ」")): World => {
+const stub = (
+  on: On,
+  reply: ModelCompleteResult = answered("「テストを五十件実行して、すべて合格したわよ」"),
+): World => {
   const clock = mock.clock(on);
   const world: World = { prompts: [], spoken: [], settle: () => clock.advance(10) };
   on("turn.complete", (_, e) => ({ text: e.answer }));
@@ -63,7 +66,7 @@ const turn = (overrides: Partial<TurnCompleteInput> = {}): TurnCompleteInput =>
   }) as TurnCompleteInput;
 
 describe("メインのターンが答えて終わったら読み上げる", () => {
-  test("要約を読み上げる", async ($, on) => {
+  test("完了の文に続けて要約を読み上げる", async ($, on) => {
     const world = stub(on);
     const result = await $.turn.complete(turn());
     await world.settle();
@@ -72,15 +75,15 @@ describe("メインのターンが答えて終わったら読み上げる", () =
     expect(world.prompts).toHaveLength(1);
     expect(world.prompts[0]).toContain("口調: 〜わよ");
     expect(world.prompts[0]).toContain("テストを50件実行し");
-    expect(world.spoken).toEqual([config.speakArgv("テストが完了したわよ")]);
+    expect(world.spoken).toEqual([config.speakArgv(`${config.opening}。テストを五十件実行して、すべて合格したわよ`)]);
   });
 
-  test("要約を作れなければ決まった文を読み上げる", async ($, on) => {
+  test("要約を作れなければ完了の文だけを読み上げる", async ($, on) => {
     const world = stub(on, EMPTY_REPLY);
     await $.turn.complete(turn());
     await world.settle();
 
-    expect(world.spoken).toEqual([config.speakArgv(config.fallback)]);
+    expect(world.spoken).toEqual([config.speakArgv(config.opening)]);
   });
 });
 
@@ -105,6 +108,11 @@ describe("それ以外のターンは読み上げない", () => {
 });
 
 describe("読み上げ文の整形", () => {
+  test("完了の文と要約を句点でつなぐ", () => {
+    expect(composeLine("作業が完了したわよ", "ビルドが通ったわよ")).toBe("作業が完了したわよ。ビルドが通ったわよ");
+    expect(composeLine("作業が完了したわよ", "")).toBe("作業が完了したわよ");
+  });
+
   test("引用符と改行を取り除く", () => {
     expect(toSpokenLine("「ビルドが完了したわよ。\n型エラーはなかったわ」\n")).toBe(
       "ビルドが完了したわよ。 型エラーはなかったわ",

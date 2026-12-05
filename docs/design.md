@@ -176,14 +176,15 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
   - 口調ファイル（`skills/<name>/characters/*.md`）と、キャラクターを調べるスクリプト（`skills/<name>/scripts/voice-profile.sh`）を、同じプラグインの中（`$.plugin.root`）から確実に読めるため。
   - メイン機はvp、ほかはvvという切り替えが、どちらのプラグインを有効にするかで決まる（`userConfig`が要らない）。
   - その代わり、Claude Codeへはレポーターを`gh skill`ではなくプラグインとして入れる（スキル名が`vp-reporter:vp-reporter`になる）。`gh skill`で入れた場合はスキルだけが入り、読み上げはない。
-- ファイル構成: `hooks/register.ts`、`hooks/voice-done.ts`、`hooks/hooks.json`、`tests/voice-done.test.ts`は2つのプラグインで同じ中身にし、違い（読み上げコマンド、スクリプトの場所、決まった文）は`hooks/config.ts`に置く。コミット時にprekが`scripts/check-shared.sh`で2つを照合する（プラグインは自分のフォルダの外のファイルを読み込めないため、共通のファイルを1か所に置けない）。
+- ファイル構成: `hooks/register.ts`、`hooks/voice-done.ts`、`hooks/hooks.json`、`tests/voice-done.test.ts`は2つのプラグインで同じ中身にし、違い（読み上げコマンド、スクリプトの場所、冒頭の決まった文）は`hooks/config.ts`に置く。コミット時にprekが`scripts/check-shared.sh`で2つを照合する（プラグインは自分のフォルダの外のファイルを読み込めないため、共通のファイルを1か所に置けない）。
 - 動き:
   - `turn.complete`で、`e.reason === "answer"`かつ`e.agentId === undefined`（メインのターン）かつ回答が空でないときだけ動かす。中断、拒否、エラー、サブエージェントやチームメイトのターンは読まない。
   - ターンの終わりを遅らせないよう、`$.clock.after(0, ...)`で後から実行する。
   - `voice-profile.sh`を`$.process.run`で実行して口調ファイルを得て、`$.model.complete`（`haiku`、20秒で打ち切り）で最終回答（先頭8,000字）を60字以内の読み上げ文にまとめる。英単語はカタカナに直させ、コード、パス、URLは含めない。
-  - `vpsay --bg <文>`または`vvsay --bg --queue <文>`で読み上げる。要約を作れなかったときは決まった文（vp: 「作業が完了したわよ」、vv: 「作業が完了しました」）を読む。失敗しても会話には影響させない。
+  - 冒頭に決まった完了の文（vp: 「作業が完了したわよ」、vv: 「作業が完了しました」）を置き、句点でつないで要約を続ける。要約だけでは作業中の報告と区別しづらく、ターンが終わったと分かりにくかったため（v1.2.0）。要約のプロンプトでは、完了した旨を繰り返さないよう指示する。要約を作れなかったときは完了の文だけを読む。
+  - `vpsay --bg <文>`または`vvsay --bg --queue <文>`で読み上げる。失敗しても会話には影響させない。
   - `claude -p`では、読み上げの前にプロセスが終わることがある（`$.session.waitUntil`は使っていない。自動化した実行で読み上げないのは、むしろ望ましいと考えた）。
-- テスト（各8件）: `mock.clock`で時計を進め、`process.run`と`model.complete`を差し替えて、読み上げるコマンドと、読み上げないターンを確かめる。
+- テスト（各10件）: `mock.clock`で時計を進め、`process.run`と`model.complete`を差し替えて、読み上げるコマンドと、読み上げないターンを確かめる。
 - 途中経過の報告は今まで通りモデル（スキル）に任せる。フックが受け取れるのはツール名とコマンド文字列だけで、作業の意図を伝えられず、報告の質が落ちるため。
 - 導入（メイン機は済み。dotfilesの`b7ca480`）:
   - Claude Codeへのvp-reporterの入れ方を、`gh skill`からプラグイン（`vp-reporter@petamorikei`）に切り替えた。`~/.claude/skills/vp-reporter`を消し（二重読み込みを防ぐ）、dotfilesの`config.main.toml`のフックは`gh skill install`から、そのフォルダを消す処理に変えた。
