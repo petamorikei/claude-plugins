@@ -3,7 +3,7 @@
 import type { ModelCompleteResult, On, ProcessRunResult, TurnCompleteInput } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import { config } from "../hooks/config";
-import { buildPrompt, composeLine, toSpokenLine } from "../hooks/voice-done";
+import { buildPrompt, openingIn, toSpokenLine } from "../hooks/voice-done";
 
 type World = {
   prompts: string[];
@@ -33,17 +33,26 @@ const EMPTY_REPLY: ModelCompleteResult = {
   usage: { input_tokens: 1, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
 };
 
+const PROFILE = [
+  "## 口調",
+  "",
+  "- 動作・報告: 「〜したわよ」",
+  "- 完了の文: 作業が完了したわよ。結果を報告するわね",
+].join("\n");
+
+type Stub = { reply?: ModelCompleteResult; profile?: string };
+
 // テストの`on`はすべてのプラグインの下に入る。`$`の呼び出しに答えるときは`{ value }`で包む。
 const stub = (
   on: On,
-  reply: ModelCompleteResult = answered("「テストを五十件実行して、すべて合格したわよ」"),
+  { reply = answered("「テストを五十件実行して、すべて合格したわよ」"), profile = PROFILE }: Stub = {},
 ): World => {
   const clock = mock.clock(on);
   const world: World = { prompts: [], spoken: [], settle: () => clock.advance(10) };
   on("turn.complete", (_, e) => ({ text: e.answer }));
   on("process.run", (_, e) => {
     if (e.argv[0] === "bash") {
-      return { value: ran("口調: 〜わよ") };
+      return { value: ran(profile) };
     }
     world.spoken.push([...e.argv]);
     return { value: ran("") };
@@ -66,24 +75,36 @@ const turn = (overrides: Partial<TurnCompleteInput> = {}): TurnCompleteInput =>
   }) as TurnCompleteInput;
 
 describe("メインのターンが答えて終わったら読み上げる", () => {
-  test("完了の文に続けて要約を読み上げる", async ($, on) => {
+  test("口調ファイルの完了の文に続けて、要約を読み上げる", async ($, on) => {
     const world = stub(on);
     const result = await $.turn.complete(turn());
     await world.settle();
 
     expect(result.text).toBe("テストを50件実行し、すべて合格しました。");
     expect(world.prompts).toHaveLength(1);
-    expect(world.prompts[0]).toContain("口調: 〜わよ");
+    expect(world.prompts[0]).toContain("〜したわよ");
+    expect(world.prompts[0]).not.toContain("完了の文");
     expect(world.prompts[0]).toContain("テストを50件実行し");
-    expect(world.spoken).toEqual([config.speakArgv(`${config.opening}。テストを五十件実行して、すべて合格したわよ`)]);
+    expect(world.spoken).toEqual([
+      config.speakArgv("作業が完了したわよ。結果を報告するわね"),
+      config.speakArgv("テストを五十件実行して、すべて合格したわよ"),
+    ]);
   });
 
-  test("要約を作れなければ完了の文だけを読み上げる", async ($, on) => {
-    const world = stub(on, EMPTY_REPLY);
+  test("口調ファイルに完了の文がなければ、既定の文を読み上げる", async ($, on) => {
+    const world = stub(on, { profile: "## 口調\n\n- 動作・報告: 「〜します」" });
     await $.turn.complete(turn());
     await world.settle();
 
-    expect(world.spoken).toEqual([config.speakArgv(config.opening)]);
+    expect(world.spoken[0]).toEqual(config.speakArgv(config.opening));
+  });
+
+  test("要約を作れなければ完了の文だけを読み上げる", async ($, on) => {
+    const world = stub(on, { reply: EMPTY_REPLY });
+    await $.turn.complete(turn());
+    await world.settle();
+
+    expect(world.spoken).toEqual([config.speakArgv("作業が完了したわよ。結果を報告するわね")]);
   });
 });
 
@@ -107,10 +128,12 @@ describe("それ以外のターンは読み上げない", () => {
   }
 });
 
-describe("読み上げ文の整形", () => {
-  test("完了の文と要約を句点でつなぐ", () => {
-    expect(composeLine("作業が完了したわよ", "ビルドが通ったわよ")).toBe("作業が完了したわよ。ビルドが通ったわよ");
-    expect(composeLine("作業が完了したわよ", "")).toBe("作業が完了したわよ");
+describe("口調ファイルと読み上げ文の扱い", () => {
+  test("完了の文を取り出す", () => {
+    expect(openingIn(PROFILE)).toBe("作業が完了したわよ。結果を報告するわね");
+    expect(openingIn("- 完了の文：作業完了。結果を報告する  ")).toBe("作業完了。結果を報告する");
+    expect(openingIn("- 動作・報告: 「〜します」")).toBeUndefined();
+    expect(openingIn("- 完了の文:")).toBeUndefined();
   });
 
   test("引用符と改行を取り除く", () => {
