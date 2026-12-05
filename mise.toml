@@ -1,0 +1,23 @@
+[tools]
+bun = "1.4.5"
+jq = "1.8.2"
+prek = "0.5.9"
+
+# Claude Code特有の事情で、ときどき実行するタスク。
+# Claude Codeを更新したら`types`で型定義を配置し直す。
+
+[tasks.types]
+description = "Claude Codeを対話モードで一度起動し、各Modの.claude-plugin/types/に型定義を配置する"
+run = "bash scripts/lay-types.sh"
+
+[tasks."types:check"]
+description = "配置済みの型定義が、今のClaude Codeのバージョンで書かれたものか確かめる"
+run = "bash scripts/check-types.sh"
+
+[tasks.validate]
+description = "マーケットプレイスと各プラグインをclaude plugin validateで検査する"
+run = "bash scripts/validate.sh"
+
+[tasks.test]
+description = "テストを持つModをclaude plugin testで実行する"
+run = "bash scripts/test.sh"
