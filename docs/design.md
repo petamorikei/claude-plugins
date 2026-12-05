@@ -44,8 +44,12 @@ claude plugin install tool-hints@petamorikei
 
 `~/.claude/settings.json`はdotfilesの`templates/claude-settings.json.tera`から生成されている（`mode = "template"`）。`claude plugin install`が`settings.json`に書き込んだ`enabledPlugins`は、次にdotfilesを適用したときに上書きされる。そのため次のように組み込む。
 
-- マーケットプレイスの登録とインストールは、`bootstrap.hooks.post-tools`で行う（Linear MCPの`claude mcp add`と同じやり方）。登録先の`known_marketplaces.json`はテンプレートの管理外なので残る。
-- 有効化はテンプレートの`enabledPlugins`に書く。マシンごとの違い（`vpsay`と`vvsay`など）は`mise_env`の条件で切り替える。
+- `claude plugin marketplace add`は、`~/.claude/plugins/known_marketplaces.json`だけでなく、`settings.json`の`extraKnownMarketplaces`にも登録を書き込む（「declared in user settings」と表示される）。`claude plugin install`は`enabledPlugins`に書き込む。どちらもテンプレートに書いておかないと、次にdotfilesを適用したときに消える。
+- そのため、テンプレートに`extraKnownMarketplaces`（`petamorikei`）と`enabledPlugins`（`<plugin>@petamorikei`）を書く。マシンごとの違い（`vpsay`と`vvsay`など）は`mise_env`の条件で切り替える。
+  - メイン機（`main`）では、マーケットプレイスの取得元を作業フォルダ（`{"source": "directory", "path": "{{ env.HOME }}/Workspace/claude-plugins"}`）にする。
+  - ほかのマシンは、リポジトリをGitHubに置いてから`{"source": "github", "repo": "petamorikei/claude-plugins"}`で足す。
+- 新しいマシンで、テンプレートの宣言だけでプラグインが自動的に取得されるかは未確認。取得されない場合は、`bootstrap.hooks.post-tools`で`claude plugin marketplace add`と`claude plugin install`を実行する（Linear MCPの`claude mcp add`と同じやり方）。
+- 2026-12-05時点の状態: メイン機で作業フォルダをマーケットプレイスとして登録し、`tool-hints@petamorikei`をインストールした（作業フォルダから直接読まれる）。別のフォルダから起動した普段のセッションで、tool-hintsが`grep`を止めることを確認済み。dotfilesのテンプレートにも上の2つを書き足した（未コミット）。
 
 ### 更新
 
