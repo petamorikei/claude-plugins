@@ -86,9 +86,36 @@ claude plugin install tool-hints@petamorikei
   - Modは独自の環境で動き、NodeもDOMもない（`URL`、`TextEncoder`、`AbortController`、`crypto.subtle`などのWeb APIはある）。外の世界には`$`（`$.fs`、`$.process`、`$.model`など）を通して触る。
   - 読み込めるのはプラグイン自身のファイルだけで、`import`宣言で読む（`require`なし。`import()`を含むモジュールは読み込まれない）。npmのパッケージは実行時に使えない。
   - `'claude-code'`からは型だけを`import type`する（実行時は空）。
-- 型定義はエンジンが書く。Modを読み込むたびに`<mod>/.claude-plugin/types/`へ、APIと組み込みツールの型、つながっているMCPツールの型、`tsconfig.json`が置かれる（エンジンがそこに`.gitignore`も置く）。Mod自身の`tsconfig.json`はそれを`extends`する。
+- 型定義はエンジンが書く。対話セッションでModを読み込んだとき（`--plugin-dir`など）だけ、`<mod>/.claude-plugin/types/`へ、APIと組み込みツールの型、つながっているMCPツールの型、`tsconfig.json`が置かれる（エンジンがそこに`.gitignore`も置く）。Mod自身の`tsconfig.json`はそれを`extends`する。
+  - `claude plugin validate`と`claude plugin test`では配置されないことを確認済み。
+  - インストール済みのプラグインとして読み込んだときも配置されない（リファレンスによる）。
+  - 型定義の1行目に、書いたClaude Codeのバージョンが入る（`// Written by Claude Code 2.1.337.`）。
 - 検査に使う外部ツールは`tsc`（TypeScript 5.4以上）だけ。テストは`claude plugin test`が`'claude-code/testing'`のキットで実行するので、`bun test`やVitestは使わない。
-- このリポジトリでは、`tsc`を固定するために、ルートに開発用の`package.json`（bun）を置くかどうかを検討する。置くとしても、各プラグインのフォルダには`package.json`を置かない。
+
+## 開発用の道具
+
+`~/Workspace/templates`のbunテンプレートの部品を持ってきて組み立てた（`./init.ts -t bun`での生成は、`bun init`の構成と`tsconfig.json`がModに合わないため使わない）。
+
+| ファイル                                  | 役割                                                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mise.toml`                               | bun、jq、prekのバージョンを固定する。Claude Code特有のタスクもここに置く                                                                                           |
+| `package.json`                            | 開発用の道具（`@biomejs/biome`、`typescript`）と、`check`（Biome）、`typecheck`（各Modの`tsc -p`）のスクリプト。各プラグインのフォルダには`package.json`を置かない |
+| `biome.json`                              | テンプレートの`default.json`に、`.claude-plugin/types/`を検査対象から外す設定を足したもの。Markdownも整形される                                                    |
+| `prek.toml`                               | Gitのフック（コミット時にBiomeなどを実行）                                                                                                                         |
+| `.claude/settings.json`、`.claude/hooks/` | 編集後の自動整形（`post-edit.sh`）と、終了時の検査（`stop-check.sh`）。`stop-check.sh`は、ルートで`tsc --noEmit`を1回実行する代わりに`bun run typecheck`を呼ぶ     |
+| `scripts/`                                | miseのタスクと`typecheck`の中身                                                                                                                                    |
+
+miseのタスク（Claude Code特有の事情で、ときどき実行するもの）:
+
+| タスク                 | 内容                                                                       | いつ実行するか                                   |
+| ---------------------- | -------------------------------------------------------------------------- | ------------------------------------------------ |
+| `mise run types`       | 全Modを`--plugin-dir`で読み込んでClaude Codeを一度起動し、型定義を配置する | Modを新しく作ったとき、Claude Codeを更新したとき |
+| `mise run types:check` | 型定義が配置済みで、今のClaude Codeのバージョンで書かれたものかを確かめる  | 型検査がおかしいとき                             |
+| `mise run validate`    | マーケットプレイス全体と各プラグインを`claude plugin validate`で検査する   | pushする前、Claude Codeを更新したとき            |
+| `mise run test`        | テストを持つModを`claude plugin test`で実行する                            | pushする前、Claude Codeを更新したとき            |
+
+- `bun run typecheck`は、型定義がまだ配置されていないModを警告を出して飛ばす。バージョンが古いときも警告だけ出す（`stop-check.sh`から呼ばれるので、対話セッションが必要な配置を求めて終了を止め続けないようにするため）。厳しく確かめるときは`mise run types:check`を使う。
+- `mise run types`は対話セッションを起動するので、Claude Codeからではなく自分のターミナルで実行する。そのフォルダを初めて開くときは、信頼の確認画面に答える必要がある。
 
 ## 共通の設計原則
 
