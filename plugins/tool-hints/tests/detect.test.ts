@@ -45,6 +45,10 @@ describe("実行されない文字列は止めない", () => {
     "# grep foo",
     "ls # ; grep foo",
     "python main.py",
+    "command -v python3",
+    "command -V npm",
+    "X=$(command -v find) && echo $X",
+    "if command -v npx >/dev/null; then echo yes; fi",
   ];
   for (const command of cases) {
     test(command, () => {
@@ -67,6 +71,25 @@ describe("ヒアドキュメントの本文は止めない", () => {
   test("本文の後ろのコマンドは止める", () => {
     const command = ["cat <<EOF", "text", "EOF", "grep x a.txt"].join("\n");
     expect(blockedIn(command)).toEqual(["grep"]);
+  });
+
+  test("<<<（ヒアストリング）の後ろの行は読み飛ばさない", () => {
+    const command = ["wc -l <<< 'text'", "find . -name x"].join("\n");
+    expect(blockedIn(command)).toEqual(["find"]);
+  });
+
+  test("<<<で渡した文字列そのものは止めない", () => {
+    expect(blockedIn("cat <<< 'grep foo'")).toEqual([]);
+  });
+});
+
+describe("コマンドの存在確認の後ろは止める", () => {
+  test("command -vの後に実行する", () => {
+    expect(blockedIn("command -v npm && npm install")).toEqual(["npm"]);
+  });
+
+  test("-v以外のcommandは前置きとして扱う", () => {
+    expect(blockedIn("command grep foo")).toEqual(["grep"]);
   });
 });
 

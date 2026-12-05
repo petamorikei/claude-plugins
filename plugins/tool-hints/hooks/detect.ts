@@ -144,7 +144,13 @@ export const splitCommands = (command: string): string[][] => {
       append("");
       continue;
     }
-    if (char === "<" && next === "<" && command[i + 2] !== "<") {
+    if (char === "<" && next === "<") {
+      if (command[i + 2] === "<") {
+        // `<<<`はヒアストリング。後ろの語は普通の引数として読む。
+        endWord();
+        i += 2;
+        continue;
+      }
       endWord();
       i = readHeredocDelimiter(i + 2);
       continue;
@@ -180,6 +186,7 @@ export const splitCommands = (command: string): string[][] => {
 
 // 後ろのコマンドを起動するだけの前置き。オプション（`-`で始まる語）も読み飛ばす。
 const WRAPPERS = new Set(["builtin", "command", "env", "exec", "nice", "nohup", "sudo", "time", "xargs"]);
+const LOOKUP_FLAGS = new Set(["-v", "-V"]);
 const SHELLS = new Set(["bash", "sh", "zsh"]);
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const SHELL_COMMAND_FLAG = /^-[A-Za-z]*c[A-Za-z]*$/;
@@ -199,6 +206,10 @@ export const programsIn = (command: string, depth = 0): string[] => {
         continue;
       }
       const name = basename(current);
+      if (name === "command" && LOOKUP_FLAGS.has(words[index + 1] ?? "")) {
+        // `command -v npm`は、コマンドがあるかを調べるだけで起動しない。
+        break;
+      }
       if (WRAPPERS.has(name)) {
         index++;
         while ((words[index] ?? "").startsWith("-")) {

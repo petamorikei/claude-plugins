@@ -148,8 +148,20 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
   - `python3` → 決まった代わりは示さない。「用途に応じてbashやTypeScriptなど別の手段で書いてください」と返す。
 - `permissions.deny`はdotfilesのテンプレートに残す。Modが落ちても本体の拒否が効く。
 - `.catch`は`next(e)`に任せる形にする（本体の拒否が残っているので、素通りしても安全）。
-- 判定は本体の`deny`より狭く（保守的に）作る。`git grep`や`rg ... | grep`などを誤って拒否しないよう、テストで確かめる。`deny`では拾えない形（`xargs grep`など）まで止めるかは、誤検出との兼ね合いで後で決める。
 - CLAUDE.mdには「最初から`fd`/`rg`を使う」という短い1行を残し、最初の無駄な1回を減らす。
+
+実装（`plugins/tool-hints/`、v0.1.0）:
+
+- `hooks/detect.ts`: コマンド文字列の簡易な字句解析。引用符、エスケープ、演算子、サブシェル、コマンド置換、コメント、ヒアドキュメント（本文は読み飛ばす）、ヒアストリング（`<<<`）を区別する。
+  - 前置き（`env`、`sudo`、`xargs`、`command`など）、パス付きの名前（`/usr/bin/find`）、`bash -c '...'`の中身も調べる。本体の`deny`では拾えない`xargs grep`なども止める。
+  - `git grep`、`rg 'grep|find'`、引用符の中、コメント、コミットメッセージのヒアドキュメントは止めない。
+  - `command -v npm`（コマンドがあるかを調べるだけ）は止めない。`.catch`は例外しか拾わないので、誤検出には逃げ道がない。誤検出を見つけたらテストを足して直す。
+- `hooks/register.ts`: `tool.call`（Bash）のフック。止める対象があれば`{ deny }`で理由と代わりを返す。npm/npxのときだけ、`$.session.cwd()`から上にたどってパッケージマネージャーを判定する。
+- テスト（`claude plugin test`、54件）: `tests/detect.test.ts`（字句解析）と`tests/hook.test.ts`（エンジンを通したフック）。
+  - テストの`on`はすべてのプラグインの下に入る。`$`の呼び出し（`session.cwd`、`fs.exists`、`fs.read`など）に答えるときは`{ value: ... }`で包む（イベント自身の結果を返すのは`tool.call`などのイベントのとき）。
+  - テストの環境にはファイルもプロセスもないので、必要なものはすべて差し替える。
+- 本番の設定との組み合わせ: `claude -p --plugin-dir plugins/tool-hints`で、`permissions.deny`のある実際の設定のもと`find`を実行させ、Modの拒否メッセージがモデルに届くことを確認した（デバッグログでも、Modが`next()`を呼ばずに答え、下の処理は何も動かなかったことを確認）。Modの`tool.call`は本体の権限チェックより先に動く。
+- 型検査: TypeScript 7.0.2で、スキルに付いている型定義を使った一時的な`tsconfig.json`から検査が通ることを確認した。リポジトリの`bun run typecheck`は、`mise run types`で型定義を配置するまでtool-hintsを飛ばす（`stop-check.sh`の型検査もそれまでは働かない）。
 
 ### voice-done（Mod）
 
@@ -191,8 +203,10 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 - `settings.json`の`extraKnownMarketplaces`に書くだけで、新しいマシンに自動で導入されるか。
 - `petamorikei`が`marketplace add`のときに予約名として弾かれないか（`claude plugin validate`は通ることを確認済み）。
 - `--resume`で再開したときに、`$.state`が引き継がれるか。
+- `mise run types`が実際に型定義を配置するか、起動時に渡した`"/exit"`で自動的に終了するか（このフォルダの信頼の確認画面があるため、Claude Codeからは試せていない）。
 
 ## 未決事項
 
 - リポジトリの公開/非公開。
+- ライセンス。取り込んだスキルはMIT。リポジトリの一番上には`LICENSE`がなく、tool-hintsの`plugin.json`にも`license`がない（公開する場合に決める）。
 - 作る順番の予定: tool-hints → voice-done → linear-band。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめる。
