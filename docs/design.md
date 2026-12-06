@@ -225,10 +225,9 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 - `settings.json`の`extraKnownMarketplaces`に書くだけで、新しいマシンに自動で導入されるか。
 - `petamorikei`が`marketplace add`のときに予約名として弾かれないか（`claude plugin validate`は通ることを確認済み）。
 - `--resume`で再開したときに、`$.state`が引き継がれるか。
-- `mise run types`が実際に型定義を配置するか、起動時に渡した`"/exit"`で自動的に終了するか（このフォルダの信頼の確認画面があるため、Claude Codeからは試せていない）。
 
 ## 未決事項
 
 - リポジトリの公開/非公開。
 - ライセンス。取り込んだスキルはMIT。リポジトリの一番上には`LICENSE`がなく、tool-hintsの`plugin.json`にも`license`がない（公開する場合に決める）。
-- 作る順番の予定: tool-hints → voice-done → linear-band。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめる。
+- 作る順番: tool-hints（済み） → voice-done（済み） → linear-band（未着手）。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。
