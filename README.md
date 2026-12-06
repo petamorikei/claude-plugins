@@ -1,36 +1,36 @@
 # claude-plugins
 
-petamorikeiのClaude向けプラグイン集です。このリポジトリは、そのままClaude Codeのプラグインマーケットプレイス（名前は`petamorikei`）として使えます。
+petamorikei's plugins for Claude. The repository is also a Claude Code plugin marketplace, named `petamorikei`.
 
-## プラグイン
+## Plugins
 
-| プラグイン                          | 種類         | 内容                                                                                                                                                    |
-| ----------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [tool-hints](plugins/tool-hints/)   | Mod          | 使わせたくないコマンド（`find`、`grep`、`npm`、`npx`、`python3`）を止め、代わりの方法（`fd`、`rg`、リポジトリのパッケージマネージャーなど）を添えて返す |
-| [vp-reporter](plugins/vp-reporter/) | スキル + Mod | vpsay（VOICEPEAK）で、作業の進捗と結果を音声で報告する。ターンの終わりには、完了の文と回答の要約を読み上げる                                            |
-| [vv-reporter](plugins/vv-reporter/) | スキル + Mod | vvsay（VOICEVOX）で、作業の進捗と結果を音声で報告する。ターンの終わりには、完了の文と回答の要約を読み上げる                                             |
-| [linear-band](plugins/linear-band/) | Mod          | 今のブランチ名に含まれるLinearの課題を、プロンプトの上の帯に表示する                                                                                    |
+| Plugin                              | Kind        | What it does                                                                                                                                                    |
+| ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [tool-hints](plugins/tool-hints/)   | Mod         | Stops commands you don't want run (`find`, `grep`, `npm`, `npx`, `python3`) and answers with what to use instead (`fd`, `rg`, the repository's package manager) |
+| [vp-reporter](plugins/vp-reporter/) | Skill + Mod | Reports progress and results by voice through vpsay (VOICEPEAK). When a turn ends, it reads out a completion line and a summary of the answer                   |
+| [vv-reporter](plugins/vv-reporter/) | Skill + Mod | Reports progress and results by voice through vvsay (VOICEVOX). When a turn ends, it reads out a completion line and a summary of the answer                    |
+| [linear-band](plugins/linear-band/) | Mod         | Shows the Linear issue named in the current branch in a band above the prompt                                                                                   |
 
-ModはClaude Codeの動きや画面を変えるフック（`hooks/`のTypeScript）を含むプラグインで、Claude Codeでだけ動きます。スキルはほかのAIツールでも使えます。必要なものや使い方は、各プラグインのREADMEを見てください。
+A mod is a plugin with hooks (TypeScript under `hooks/`) that change how Claude Code behaves or looks, so it runs only in Claude Code. A skill works in other AI tools too. Each plugin's README lists what it needs and how to use it; the reporter skills speak and write Japanese.
 
-## インストール
+## Install
 
-リポジトリをクローンする必要はありません。Claude Codeのプロンプトで、使いたいプラグインを入れます。
+You don't need to clone the repository. Install a plugin from the Claude Code prompt:
 
 ```text
 /plugin install tool-hints --marketplace petamorikei/claude-plugins
 ```
 
-マーケットプレイスを先に追加してから入れることもできます。
+Or add the marketplace first, then install from the shell:
 
 ```bash
 claude plugin marketplace add petamorikei/claude-plugins
 claude plugin install linear-band@petamorikei
 ```
 
-### 設定ファイルで入れる
+### From settings
 
-`~/.claude/settings.json`に書いておくと、新しいマシンでも、セッションの開始後に裏で自動的に入ります。サードパーティのマーケットプレイスは既定では自動更新されないので、`autoUpdate`を付けます。
+Declared in `~/.claude/settings.json`, the marketplace and its enabled plugins install in the background after a session starts, on a new machine too. Marketplaces other than Anthropic's don't auto-update by default, so turn on `autoUpdate`:
 
 ```json
 {
@@ -46,25 +46,25 @@ claude plugin install linear-band@petamorikei
 }
 ```
 
-### スキルだけを入れる（ほかのAIツール）
+### Skills only (other AI tools)
 
-vp-reporterとvv-reporterのスキルは、`gh skill`でも入れられます。この方法では、ターンの終わりの読み上げ（Mod）は入りません。
+The vp-reporter and vv-reporter skills also install with `gh skill`. This installs the skill alone, without the mod that speaks when a turn ends:
 
 ```bash
 gh skill install petamorikei/claude-plugins plugins/vp-reporter/skills/vp-reporter
 ```
 
-## 開発
+## Development
 
-開発の流れ、道具（mise、Bun、Biome、TypeScript）、各プラグインの設計は、[docs/design.md](docs/design.md)にまとめています。
+[docs/design.md](docs/design.md) (in Japanese) describes the workflow, the tools (mise, Bun, Biome, TypeScript) and the design of each plugin.
 
 ```bash
-mise run validate   # マーケットプレイスと全プラグインの検証
-mise run test       # Modのテスト
-mise run types      # Modの型定義を配置する（Claude Codeを更新したとき）
-bun run typecheck   # Modの型検査
+mise run validate   # validate the marketplace and every plugin
+mise run test       # run the mods' tests
+mise run types      # lay the mods' type definitions (after a Claude Code update)
+bun run typecheck   # type-check the mods
 ```
 
-## ライセンス
+## License
 
 [MIT](LICENSE)
