@@ -205,7 +205,9 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 ブランチに紐づくLinearの課題を、プロンプトの上の帯（`AbovePrompt`）に表示する。
 
 - ブランチ名から課題IDを汎用の正規表現（`[A-Za-z]+-\d+`のような形）で取り出す。チーム名やワークスペース名はコードに書かない（ワークスペースはLinear MCPのログインで決まる）。
-- 課題のタイトルとステータスを、Mod側からLinear MCPを呼んで取得する。Modから呼べるかは、作り始めるときに最初に確かめる。
+- 課題のタイトルとステータスを、Mod側からLinear MCPを呼んで取得する。
+  - 呼べることを確かめた（2026-12-06）: `$.mcp.connect("linear-server")`で接続してから`$.mcp.call("linear-server", "get_issue", { id })`のように呼ぶ。許可の確認は出ない。`whoami`は273msで返った。
+  - `session.start`の時点ではMCPサーバーがまだつながっておらず、`connect`なしで`call`すると「servers with tools: none」で失敗する。
 - 取得結果をキャッシュし、MCPを呼ぶ頻度を抑える。
 
 ## 不採用にしたもの
