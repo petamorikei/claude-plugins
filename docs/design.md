@@ -217,14 +217,22 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 | iTerm2の`cc-status`の呼び出しを1つにまとめる                      | iTerm2側が設定するものなので、こちらでは変更しない                                                                                                                                                       |
 | 全プロンプトに音声報告をModで付ける（途中経過を含む）             | 報告の質が落ちるため、完了報告だけに絞った（voice-done）                                                                                                                                                 |
 
+## 確認済みの事項
+
+公開（2026-12-06）の後に確かめた。
+
+- `--plugin-dir`とインストール済みで同じ名前のプラグイン: `--plugin-dir`のほうが読み込まれ、インストール済みの版は上書きされる（デバッグログに「Plugin "tool-hints" from --plugin-dir overrides installed version」）。二重には読み込まれない。
+- `gh skill install petamorikei/claude-plugins plugins/<name>/skills/<name>`: pushしたリポジトリから、vp-reporterとvv-reporterのスキルが口調ファイルとスクリプトごと入る。更新元の記録（`github-repo`、`github-path`）も新しいリポジトリを指す。
+- `settings.json`に書くだけで新しいマシンに入るか: 入る。空の設定フォルダ（`CLAUDE_CONFIG_DIR`）に`extraKnownMarketplaces`（GitHub）と`enabledPlugins`だけを書いて起動すると、マーケットプレイスの取得、プラグインの取得、Modの読み込みまで自動で進んだ（ログインしていなくても進む）。
+  - 公式ドキュメント（<https://code.claude.com/docs/en/plugins/loading.md>）によると、取得はセッション開始後に裏で行われる。そのため、新しいマシンの最初のセッションでは、まだ読み込まれていないことがある。`claude -p`では`CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1`で取得を待たせられる。
+  - ユーザー設定では確認画面は出ない。プロジェクトの`.claude/settings.json`に書いた場合は、フォルダの信頼が必要で、プラグインも自動では入らない。
+- サードパーティのマーケットプレイスの自動更新: 既定では無効。`extraKnownMarketplaces`の項目に`"autoUpdate": true`を書くか、`/plugin`の画面で有効にする。有効にすると、対話セッションで最初のメッセージを送ってから最大10分後に更新を確かめる。新しい版は次の起動か`/reload-plugins`で読み込まれる。プラグインの`version`が変わったときだけ新しい版を取得するので、変更を配るときは`version`を上げる。
+  - `directory`のマーケットプレイス（メイン機）は、フォルダから直接読むので更新の手順は要らない。
+- `petamorikei`というマーケットプレイス名: ローカルのフォルダからも、GitHubからも、この名前で登録できた（予約名として弾かれない）。
+
 ## 未確認事項
 
-- インストール済みのプラグインと同じ名前を`--plugin-dir`でも読み込んだときの挙動（開発用のマシンでは作業フォルダをマーケットプレイスにするので、普段は問題にならない）。
-- `gh skill install petamorikei/claude-plugins plugins/<name>/skills/<name>`が、pushした後のリポジトリから実際に入るか（手元では`gh skill install --from-local .`で2つのスキルが見つかることを確認済み）。
-- サードパーティのマーケットプレイスに自動更新があるか。
-- `settings.json`の`extraKnownMarketplaces`に書くだけで、新しいマシンに自動で導入されるか。
-- `petamorikei`が`marketplace add`のときに予約名として弾かれないか（`claude plugin validate`は通ることを確認済み）。
-- `--resume`で再開したときに、`$.state`が引き継がれるか。
+- `--resume`で再開したときに、`$.state`が引き継がれるか（今の2つのModは`$.state`を使っていない。linear-bandで使う場合に確かめる）。
 
 ## 決定事項
 
