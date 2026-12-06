@@ -56,7 +56,7 @@ gh skill install petamorikei/claude-plugins plugins/vp-reporter/skills/vp-report
 
 ## Development
 
-[docs/design.md](docs/design.md) (in Japanese) describes the workflow, the tools (mise, Bun, Biome, TypeScript) and the design of each plugin.
+The tools are mise, Bun, Biome and TypeScript.
 
 ```bash
 mise run validate   # validate the marketplace and every plugin
