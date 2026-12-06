@@ -243,13 +243,12 @@ DEV-195 作り直しで、CPUが空いている時間を減らす · Backlog
 
 ## 未確認事項
 
-- `--resume`で再開したときに、`$.state`が引き継がれるか（今の2つのModは`$.state`を使っていない。linear-bandで使う場合に確かめる）。
+なし。
+
+- `--resume`で再開したときに`$.state`が引き継がれるかは確かめていないが、確かめる必要がなくなった。`$.state`を使うのはlinear-bandだけで、セッションの開始時に今のブランチから課題を取り直すため、引き継がれなくても表示は変わらない。
 
 ## 決定事項
 
-- リポジトリは公開（`petamorikei/claude-plugins`）。旧`petamorikei/vp-reporter`と`petamorikei/vv-reporter`はアーカイブする。
+- リポジトリは公開（`petamorikei/claude-plugins`）。旧`petamorikei/vp-reporter`と`petamorikei/vv-reporter`はアーカイブした。
 - ライセンスはMIT（リポジトリ直下の`LICENSE`と、各プラグインの`plugin.json`）。
-
-## 未決事項
-
-- 作る順番: tool-hints（済み） → voice-done（済み） → linear-band（済み）。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。
+- 作った順番: tool-hints → voice-done → linear-band。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。
