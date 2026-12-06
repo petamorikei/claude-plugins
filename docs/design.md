@@ -47,7 +47,7 @@ claude plugin install tool-hints@petamorikei
 - `claude plugin marketplace add`は、`~/.claude/plugins/known_marketplaces.json`だけでなく、`settings.json`の`extraKnownMarketplaces`にも登録を書き込む（「declared in user settings」と表示される）。`claude plugin install`は`enabledPlugins`に書き込む。どちらもテンプレートに書いておかないと、次にdotfilesを適用したときに消える。
 - そのため、テンプレートに`extraKnownMarketplaces`（`petamorikei`）と`enabledPlugins`（`<plugin>@petamorikei`）を書く。マシンごとの違い（`vpsay`と`vvsay`など）は`mise_env`の条件で切り替える。
   - メイン機（`main`）では、マーケットプレイスの取得元を作業フォルダ（`{"source": "directory", "path": "{{ env.HOME }}/Workspace/claude-plugins"}`）にする。
-  - ほかのマシンは、リポジトリをGitHubに置いてから`{"source": "github", "repo": "petamorikei/claude-plugins"}`で足す。
+  - ほかのデスクトップ機は`{"source": "github", "repo": "petamorikei/claude-plugins"}`に`"autoUpdate": true`を付けて足した（dotfilesの`fe8b570`）。サードパーティのマーケットプレイスは、既定では自動更新されないため。デスクトップでないマシンには、まだ入れていない。
 - 新しいマシンで、テンプレートの宣言だけでプラグインが自動的に取得されるかは未確認。取得されない場合は、`bootstrap.hooks.post-tools`で`claude plugin marketplace add`と`claude plugin install`を実行する（Linear MCPの`claude mcp add`と同じやり方）。
 - 2026-12-05時点の状態: メイン機で作業フォルダをマーケットプレイスとして登録し、`tool-hints@petamorikei`をインストールした（作業フォルダから直接読まれる）。別のフォルダから起動した普段のセッションで、tool-hintsが`grep`を止めることを確認済み。dotfilesのテンプレートにも上の2つを書き足した（未コミット）。
 
@@ -72,7 +72,7 @@ claude plugin install tool-hints@petamorikei
    - `tsc -p plugins/<name>`（Mod）
    - `claude plugin test plugins/<name>`（Mod）
 3. `/reload-plugins`で読み直して、実際の動きを確かめる。インストールしていないプラグインは、`claude --plugin-dir plugins/<name>`で起動したセッションで試す。
-4. `version`を上げてpushする（ほかのマシンは`claude plugin update`で新しい版を取る）。
+4. `version`を上げてpushする（ほかのデスクトップ機は自動更新で新しい版を取る。`version`を上げないと取りに来ない）。
 5. pushする前に、鍵や認証情報が紛れていないかをスキャンする。
 
 `CLAUDE_CODE_PLUGIN_DIRS`で作業フォルダを直接読み込む方法は採らない。作業フォルダは開いている全セッションから監視されるので、編集中の保存が作業中のセッションにまで反映されてしまうため。
@@ -198,7 +198,7 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
   - 許可ルール`Skill(vp-reporter)`を`Skill(vp-reporter:vp-reporter)`にし、CLAUDE.mdのスキル名を合わせた。
   - dotfilesのテンプレートで、メイン機の`Stop`フックから`vpsay "作業が完了したわよ！"`を外した。
   - CLAUDE.mdに「最後の完了報告はフックが行うので省く」と書き足した（モデルの報告と二重にならないようにする）。
-  - ほかのデスクトップ機（vv-reporter）は今まで通り（`gh skill`、`Stop`フックの決まった文）。このリポジトリをGitHubに置いた後、同じ手順で切り替える。
+  - ほかのデスクトップ機も、同じ手順でvv-reporterをプラグインに切り替えた（dotfilesの`fe8b570`）。メイン機では`config.desktop.toml`も適用されるが、vv-reporterのプラグインは有効にしない（完了時の読み上げが二重になるため）。
 
 ### linear-band（Mod）
 
