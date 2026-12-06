@@ -226,8 +226,11 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 - `petamorikei`が`marketplace add`のときに予約名として弾かれないか（`claude plugin validate`は通ることを確認済み）。
 - `--resume`で再開したときに、`$.state`が引き継がれるか。
 
+## 決定事項
+
+- リポジトリは公開（`petamorikei/claude-plugins`）。旧`petamorikei/vp-reporter`と`petamorikei/vv-reporter`はアーカイブする。
+- ライセンスはMIT（リポジトリ直下の`LICENSE`と、各プラグインの`plugin.json`）。
+
 ## 未決事項
 
-- リポジトリの公開/非公開。
-- ライセンス。取り込んだスキルはMIT。リポジトリの一番上には`LICENSE`がなく、tool-hintsの`plugin.json`にも`license`がない（公開する場合に決める）。
 - 作る順番: tool-hints（済み） → voice-done（済み） → linear-band（未着手）。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。

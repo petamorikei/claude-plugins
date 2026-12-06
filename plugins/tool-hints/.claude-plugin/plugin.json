@@ -2,5 +2,8 @@
   "name": "tool-hints",
   "version": "0.1.0",
   "description": "使わせたくないコマンド（find、grep、npm、npx、python3）を止め、代わりの方法を添えて返す",
-  "author": { "name": "petamorikei" }
+  "author": {
+    "name": "petamorikei"
+  },
+  "license": "MIT"
 }
