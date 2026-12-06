@@ -19,6 +19,11 @@
       "name": "tool-hints",
       "source": "./plugins/tool-hints",
       "description": "使わせたくないコマンド（find、grep、npm、npx、python3）を止め、代わりの方法を添えて返すMod"
+    },
+    {
+      "name": "linear-band",
+      "source": "./plugins/linear-band",
+      "description": "ブランチ名に含まれるLinearの課題を、プロンプトの上の帯に表示する（Mod）"
     }
   ]
 }

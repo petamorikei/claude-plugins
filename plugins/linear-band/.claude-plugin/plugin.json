@@ -1,0 +1,8 @@
+{
+  "name": "linear-band",
+  "version": "0.1.0",
+  "description": "ブランチ名に含まれるLinearの課題を、プロンプトの上の帯に表示する",
+  "author": { "name": "petamorikei" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

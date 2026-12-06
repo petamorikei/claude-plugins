@@ -202,13 +202,21 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 
 ### linear-band（Mod）
 
-ブランチに紐づくLinearの課題を、プロンプトの上の帯（`AbovePrompt`）に表示する。
+ブランチに紐づくLinearの課題を、プロンプトの上の帯（`AbovePrompt`）に表示する（v0.1.0）。
 
-- ブランチ名から課題IDを汎用の正規表現（`[A-Za-z]+-\d+`のような形）で取り出す。チーム名やワークスペース名はコードに書かない（ワークスペースはLinear MCPのログインで決まる）。
-- 課題のタイトルとステータスを、Mod側からLinear MCPを呼んで取得する。
-  - 呼べることを確かめた（2026-12-06）: `$.mcp.connect("linear-server")`で接続してから`$.mcp.call("linear-server", "get_issue", { id })`のように呼ぶ。許可の確認は出ない。`whoami`は273msで返った。
+```text
+DEV-195 作り直しで、CPUが空いている時間を減らす · Backlog
+```
+
+- 表示: 課題ID（クリックでLinearの課題ページを開く`Link`）、タイトル、ステータス（薄い色）。課題がないときは帯を出さない（`next(e)`）。アンケートが帯を使っているとき（`hasSurvey`）も譲る。
+- 課題ID: `$.vcs.detect({ path: "." })`の`branch`から、「英字で始まる英数字、ハイフン、番号」で前後に英数字が続かないものを、現れた順に最大3つ候補にし、大文字にする（`petamorikei/dev-195-rebuild`→`DEV-195`）。チームのキーやワークスペース名はコードに書かない（ワークスペースはLinear MCPのログインで決まる）。候補を順に引き、見つかった最初の課題を出す。
+- 取得: `$.mcp.connect(server)`で接続してから`$.mcp.call(server, "get_issue", { id, fields: ["id", "title", "status", "url"] })`。応答は平らなJSON。見つからないIDは`isError`。サーバー名は`linear-server`、`claude.ai Linear`の順に、つながったものを使う。許可の確認は出ない。
   - `session.start`の時点ではMCPサーバーがまだつながっておらず、`connect`なしで`call`すると「servers with tools: none」で失敗する。
-- 取得結果をキャッシュし、MCPを呼ぶ頻度を抑える。
+- 更新: `session.start`、`prompt.submit`、`turn.complete`で、ブランチを調べ直す。どれも`$.clock.after(0, ...)`で後から実行し、会話を遅らせない。`prompt.submit`のフックには、失敗してもプロンプトを送る`.catch`を付けた。
+- キャッシュ: 課題IDごとに5分間（見つからなかったことも含む）。モジュールの変数なので、読み込み直すと空に戻る。帯に出す課題は`$.state`（`linear-band.issue`、型は`types/index.d.ts`）に置き、描画で読む。
+- `$`を受け取る関数（`fetchIssue`、`issueFor`、`refresh`）は、ファイルの一番上の階層に置く（`const`のアロー関数でよい。Biomeの規則に合わせてこの形にした）。`register`の中に置くと、モジュールが読み込まれない。
+- テスト（20件）: 課題IDの取り出しと応答の読み取り、`$.ui.mount`で帯を描いたときのリンク、候補の飛ばし、ブランチが変わったときの差し替え、キャッシュ。テストの`vcs.detect`はエンジンのイベントなので、`{ value }`で包まずに結果を返す。返す`root`は調べるフォルダかその上（`/`）にする。`ui.find`の`Link`の`text`はリンク先と表示文字列をつなげたものなので、`props.href`と`children`で確かめる。
+- 実機の確認（2026-12-06）: このリポジトリを`dev-195-linear-band-check`ブランチにして`--plugin-dir`で起動し、帯が表示された。`get_issue`は264msで返った。
 
 ## 不採用にしたもの
 
@@ -243,4 +251,4 @@ miseのタスク（Claude Code特有の事情で、ときどき実行するも�
 
 ## 未決事項
 
-- 作る順番: tool-hints（済み） → voice-done（済み） → linear-band（未着手）。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。
+- 作る順番: tool-hints（済み） → voice-done（済み） → linear-band（済み）。tool-hintsはリスクが一番低く、テストで確かめやすいので、最初に作って一通りの流れを確かめた。
