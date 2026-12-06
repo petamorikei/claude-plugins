@@ -1,7 +1,7 @@
 {
   "name": "vv-reporter",
-  "version": "1.3.0",
-  "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル。Claude Codeのプラグインとして入れると、ターンの終わりに完了報告も読み上げる",
+  "version": "1.3.1",
+  "description": "Reports progress and results by voice through vvsay (VOICEVOX). Installed as a Claude Code plugin, it also reads out a completion line and a summary of the answer when a turn ends",
   "author": {
     "name": "petamorikei"
   },

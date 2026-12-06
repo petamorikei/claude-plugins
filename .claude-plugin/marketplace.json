@@ -1,6 +1,6 @@
 {
   "name": "petamorikei",
-  "description": "petamorikeiのClaude向けプラグイン集",
+  "description": "petamorikei's plugins for Claude",
   "owner": {
     "name": "petamorikei"
   },
@@ -8,22 +8,22 @@
     {
       "name": "vp-reporter",
       "source": "./plugins/vp-reporter",
-      "description": "vpsay（VOICEPEAK）で作業の進捗と結果を音声で報告するスキル。プラグインとして入れると、ターンの終わりに完了報告も読み上げる"
+      "description": "Reports progress and results by voice through vpsay (VOICEPEAK). Installed as a Claude Code plugin, it also reads out a completion line and a summary of the answer when a turn ends"
     },
     {
       "name": "vv-reporter",
       "source": "./plugins/vv-reporter",
-      "description": "vvsay（VOICEVOX）で作業の進捗と結果を音声で報告するスキル。プラグインとして入れると、ターンの終わりに完了報告も読み上げる"
+      "description": "Reports progress and results by voice through vvsay (VOICEVOX). Installed as a Claude Code plugin, it also reads out a completion line and a summary of the answer when a turn ends"
     },
     {
       "name": "tool-hints",
       "source": "./plugins/tool-hints",
-      "description": "使わせたくないコマンド（find、grep、npm、npx、python3）を止め、代わりの方法を添えて返すMod"
+      "description": "Stops commands you don't want run (find, grep, npm, npx, python3) and answers with what to use instead (mod)"
     },
     {
       "name": "linear-band",
       "source": "./plugins/linear-band",
-      "description": "ブランチ名に含まれるLinearの課題を、プロンプトの上の帯に表示する（Mod）"
+      "description": "Shows the Linear issue named in the current branch in a band above the prompt (mod)"
     }
   ]
 }

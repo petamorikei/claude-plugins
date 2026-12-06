@@ -1,7 +1,7 @@
 {
   "name": "tool-hints",
-  "version": "0.1.0",
-  "description": "使わせたくないコマンド（find、grep、npm、npx、python3）を止め、代わりの方法を添えて返す",
+  "version": "0.1.1",
+  "description": "Stops commands you don't want run (find, grep, npm, npx, python3) and answers with what to use instead",
   "author": {
     "name": "petamorikei"
   },
