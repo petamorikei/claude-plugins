@@ -4,7 +4,7 @@ Claude向けの自作プラグイン（主にMods）を配布するリポジト�
 
 ## リポジトリの方針
 
-- リポジトリ: `petamorikei/claude-plugins`（公開/非公開は未決定）
+- リポジトリ: `petamorikei/claude-plugins`（公開）
 - マーケットプレイス名: `petamorikei`
   - マーケットプレイス名は各マシンの`~/.claude/plugins/known_marketplaces.json`で区別されるローカルな名前で、グローバルに一意である必要はない。
   - 発行元名として使い、自作プラグイン全体の窓口にする。Mods以外のプラグインも載せられるので、名前に`mods`は入れない。
@@ -48,8 +48,8 @@ claude plugin install tool-hints@petamorikei
 - そのため、テンプレートに`extraKnownMarketplaces`（`petamorikei`）と`enabledPlugins`（`<plugin>@petamorikei`）を書く。マシンごとの違い（`vpsay`と`vvsay`など）は`mise_env`の条件で切り替える。
   - メイン機（`main`）では、マーケットプレイスの取得元を作業フォルダ（`{"source": "directory", "path": "{{ env.HOME }}/Workspace/claude-plugins"}`）にする。
   - ほかのデスクトップ機は`{"source": "github", "repo": "petamorikei/claude-plugins"}`に`"autoUpdate": true`を付けて足した（dotfilesの`fe8b570`）。サードパーティのマーケットプレイスは、既定では自動更新されないため。デスクトップでないマシンには、まだ入れていない。
-- 新しいマシンで、テンプレートの宣言だけでプラグインが自動的に取得されるかは未確認。取得されない場合は、`bootstrap.hooks.post-tools`で`claude plugin marketplace add`と`claude plugin install`を実行する（Linear MCPの`claude mcp add`と同じやり方）。
-- 2026-12-05時点の状態: メイン機で作業フォルダをマーケットプレイスとして登録し、`tool-hints@petamorikei`をインストールした（作業フォルダから直接読まれる）。別のフォルダから起動した普段のセッションで、tool-hintsが`grep`を止めることを確認済み。dotfilesのテンプレートにも上の2つを書き足した（未コミット）。
+- 新しいマシンでも、テンプレートの宣言だけでプラグインが自動的に取得される（空の設定フォルダで確かめた。「確認済みの事項」を参照）。そのため、`bootstrap.hooks.post-tools`で`claude plugin install`を実行する必要はない。
+- 2026-12-05時点の状態: メイン機で作業フォルダをマーケットプレイスとして登録し、`tool-hints@petamorikei`をインストールした（作業フォルダから直接読まれる）。別のフォルダから起動した普段のセッションで、tool-hintsが`grep`を止めることを確認済み。dotfilesのテンプレートにも上の2つを書き足した（その後コミットした）。
 
 ### 更新
 
