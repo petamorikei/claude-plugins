@@ -1,6 +1,6 @@
 {
   "name": "vp-reporter",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "vpsay（VOICEPEAK）で作業の進捗と結果を音声で報告するスキル。Claude Codeのプラグインとして入れると、ターンの終わりに完了報告も読み上げる",
   "author": {
     "name": "petamorikei"

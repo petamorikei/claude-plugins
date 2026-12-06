@@ -2,7 +2,7 @@
 
 name: vp-reporter
 description: vpsayコマンド（VOICEPEAK）を使用して作業の進捗と結果を音声で報告する。読み上げナレーターに合わせた口調で話す。ビルド、テスト、デプロイ、ファイル操作などあらゆる開発作業で使用。タスク開始・進捗・完了・エラー時に自動的に音声通知を行う。「音声で報告」「読み上げて」「進捗を通知」等のリクエストに対応。
-allowed-tools: Bash(vpsay --bg *) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh)
+allowed-tools: Bash(vpsay --bg --queue *) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh)
 argument-hint: "報告メッセージ"
 license: MIT
 ---
@@ -67,11 +67,12 @@ VOICEPEAKは日本語の音声読み上げに特化しているため、英語�
 ## vpsayコマンドの使用方法
 
 - **`--bg`フラグでバックグラウンド実行**: 音声読み上げの完了を待たずに次の作業を続けるため、常に`--bg`フラグを付ける
-- **`--bg`以外のオプションは使用しない**: ナレーターや声の調整（`-n`, `-e`, `-p`, `--speed`, `--pitch`など）は vpsay の設定に任せる
+- **`--queue`フラグで順番を保つ**: 前の報告が鳴り終わってから次を読み上げ、報告の順番が入れ替わったり重なったりしないようにする
+- **それ以外のオプションは使用しない**: ナレーターや声の調整（`-n`, `-e`, `-p`, `--speed`, `--pitch`など）は vpsay の設定に任せる
 - **唯一の実行形式**:
 
 ```bash
-vpsay --bg "報告文"
+vpsay --bg --queue "報告文"
 ```
 
 この形式以外は使用しないでください。具体的な作業内容を含めることが重要です。

@@ -8,7 +8,7 @@ vpsayコマンド（VOICEPEAK）を使用して、作業の進捗状況や結果
 ### 前提条件
 
 - [VOICEPEAK](https://www.ah-soft.com/voice/)と、使いたいナレーターがインストールされていること
-- [vpsay CLI](https://github.com/petamorikei/voicepeak-cli)がインストールされていること
+- [vpsay CLI](https://github.com/petamorikei/voicepeak-cli)の`--queue`に対応した版がインストールされていること
 - vpsay の設定ファイル `~/.config/vpsay/config.toml` で `default_preset` が設定されていること
 
 ```toml
@@ -76,10 +76,11 @@ gh skill update --all
 
 ```bash
 # 使用例（夏色花梨の場合）
-vpsay --bg "ビルドを開始するわよ"
-vpsay --bg "テストが完了したわよ"
+vpsay --bg --queue "ビルドを開始するわよ"
+vpsay --bg --queue "テストが完了したわよ"
 ```
 
+- `--queue` により、報告は呼び出した順に、重ならずに読み上げられます。
 - ナレーターを変えるときは、vpsay の `default_preset` を変更します。スキルは読み込み時に vpsay の設定からナレーターを調べ、そのナレーターの口調ファイルを使います。
 - 報告のガイドラインなど、スキルの詳細な動作仕様は [SKILL.md](skills/vp-reporter/SKILL.md) を参照してください。
 

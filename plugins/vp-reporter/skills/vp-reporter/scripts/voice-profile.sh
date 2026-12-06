@@ -16,7 +16,7 @@ line="$(vpsay --list-presets 2>/dev/null | grep ' (default)$' | head -n 1)"
 narrator="$(printf '%s' "$line" | sed -e 's/^  [^ ]* - //' -e 's/ ([^()]*) (default)$//')"
 
 if [ -z "$narrator" ]; then
-  echo "**警告**: vpsay の default_preset が設定されていないか、presets に一致する名前がありません。このままでは \`vpsay --bg \"...\"\` が失敗します。"
+  echo "**警告**: vpsay の default_preset が設定されていないか、presets に一致する名前がありません。このままでは \`vpsay --bg --queue \"...\"\` が失敗します。"
   echo "ユーザーに ~/.config/vpsay/config.toml の default_preset 設定を依頼してください。それまでは汎用の口調で報告文を考えます。"
   echo
   cat "$characters/_generic.md"
