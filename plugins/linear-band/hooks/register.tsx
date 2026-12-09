@@ -10,6 +10,9 @@ const shown = atom({ plugin: "linear-band", key: "issue" } as const, null);
 // Linear MCPのサーバー名の候補。/mcpに表示される名前で、つながった最初のものを使う。
 const SERVERS = ["linear-server", "claude.ai Linear"] as const;
 
+// 課題IDのバッジの背景色（Linearのブランドカラー）。
+const LINEAR_PURPLE = "#5E6AD2";
+
 // 取得した課題（見つからなかったことを含む）を使い回す時間。
 const CACHE_MS = 5 * 60_000;
 
@@ -97,7 +100,11 @@ export const register: Register = (on) => {
     const { Box, Link, Text } = $.ui.resolve(e);
     return (
       <Box>
-        <Link href={issue.url}>{issue.id}</Link>
+        <Link href={issue.url}>
+          <Text backgroundColor={LINEAR_PURPLE} color="#FFFFFF" bold>
+            {` ${issue.id} `}
+          </Text>
+        </Link>
         <Text> {issue.title}</Text>
         {issue.status === "" ? null : <Text dimColor> · {issue.status}</Text>}
       </Box>

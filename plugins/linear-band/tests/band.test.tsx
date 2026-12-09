@@ -62,7 +62,13 @@ const linkIn = async (ui: Pick<Awaited<ReturnType<Engine["ui"]["mount"]>>, "find
   const link = await ui.find({ type: "Link" });
   return link === undefined ? undefined : { href: link.props.href, children: link.children };
 };
-const linkTo = (id: string) => ({ href: `https://linear.app/x/issue/${id}`, children: [id] });
+// 課題IDは、Linearの紫の背景に白の太字のバッジとして描く。
+const linkTo = (id: string) => ({
+  href: `https://linear.app/x/issue/${id}`,
+  children: [
+    { type: "Text", props: { backgroundColor: "#5E6AD2", color: "#FFFFFF", bold: true }, children: [` ${id} `] },
+  ],
+});
 
 const start = async ($: Engine, world: World) => {
   await $.session.start({ cwd: "/repo", surface: "terminal", isInteractive: true });
