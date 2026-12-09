@@ -32,4 +32,4 @@ Claude向けのプラグインを集めたマーケットプレイス（名前�
 
 - **tool-hints**: 止めて代わりを案内するだけで、コマンドを書き換えない（`grep`と`rg`などは方言が違い、結果が静かに変わるため）。誤検出を見つけたらテストを足して直す。
 - **vp-reporter / vv-reporter**: `hooks/`の`register.ts`、`voice-done.ts`、`hooks.json`と`tests/voice-done.test.ts`は2つで同じ中身にする（`check-shared.sh`が照合する）。違いは`hooks/config.ts`だけに置く。キャラクターの口調ファイル（`skills/<name>/characters/*.md`）には、ターン終了時に最初に読む`- 完了の文: 〜`の行を書く。
-- **linear-band**: `session.start`の時点ではMCPサーバーがまだつながっていないので、`$.mcp.call`の前に`$.mcp.connect`する。
+- **linear-band**: ブランチは`$.session.cwd()`（Claudeのシェルの`cd`に追従する）のフォルダで調べる。`"."`は起動したフォルダのままで、`git worktree add`して`cd`する使い方では課題が出ない。`session.start`の時点ではMCPサーバーがまだつながっていないので、`$.mcp.call`の前に`$.mcp.connect`する。

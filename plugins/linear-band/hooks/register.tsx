@@ -43,9 +43,10 @@ const issueFor = async ($: EngineInterface, id: string): Promise<Issue | null> =
 };
 
 // 今のブランチを調べ、帯に出す課題を決め直す。
+// 調べるのはClaudeの作業フォルダ（シェルの`cd`を含む）。
 const refresh = async ($: EngineInterface): Promise<void> => {
   try {
-    const copy = await $.vcs.detect({ path: "." });
+    const copy = await $.vcs.detect({ path: await $.session.cwd() });
     let issue: Issue | null = null;
     for (const id of issueIdsIn(copy?.branch ?? "")) {
       issue = await issueFor($, id);

@@ -36,16 +36,18 @@ const NOT_FOUND: McpToolResult = {
   isError: true,
 };
 
-type World = { branch: string | null; asked: string[]; advance: () => Promise<void> };
+// cwd: Claudeの作業フォルダ。branch: そのフォルダのブランチ（ほかのフォルダは`main`）。
+type World = { cwd: string; branch: string | null; asked: string[]; advance: () => Promise<void> };
 
 // テストの`on`はすべてのプラグインの下に入る。`$`の呼び出しに答えるときは`{ value }`で包む。
 const stub = (on: On, issues: Record<string, McpToolResult>, branch: string | null): World => {
   const clock = mock.clock(on);
-  const world: World = { branch, asked: [], advance: () => clock.advance(10) };
+  const world: World = { cwd: "/repo", branch, asked: [], advance: () => clock.advance(10) };
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("turn.complete", (_, e) => ({ text: e.answer }));
   // vcs.detectはエンジンのイベントなので、結果をそのまま返す。
-  on("vcs.detect", () => copy(world.branch));
+  on("session.cwd", () => ({ value: world.cwd }));
+  on("vcs.detect", (_, e) => copy(e.path === world.cwd ? world.branch : "main"));
   on("mcp.connect", (_, e) => ({ value: { isConnected: true, server: e.server } }));
   on("mcp.call", (_, e) => {
     const id = String(e.args.id);
@@ -122,4 +124,18 @@ test("取得した課題は使い回す", async ($, on) => {
   await world.advance();
 
   expect(world.asked).toEqual(["DEV-7"]);
+});
+
+test("Claudeがワークツリーにcdしたら、ターンの終わりにそのブランチの課題を出す", async ($, on) => {
+  const world = stub(on, { "DEV-219": found("DEV-219", "カーソル", "In Progress") }, null);
+  await start($, world);
+
+  world.cwd = "/repo/.claude/worktrees/dev-219-cursor";
+  world.branch = "petamorikei/dev-219-viewer-pointer-cursor";
+  await $.turn.complete({ answer: "ok", reason: "answer", turnId: "t", durationMs: 1, isAborted: false } as never);
+  await world.advance();
+
+  const ui = await $.ui.mount(BAND);
+  expect(await linkIn(ui)).toEqual(linkTo("DEV-219"));
+  await ui.unmount();
 });

@@ -1,6 +1,6 @@
 {
   "name": "linear-band",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shows the Linear issue named in the current branch in a band above the prompt",
   "author": {
     "name": "petamorikei"
