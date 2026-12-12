@@ -33,4 +33,5 @@ Claude向けのプラグインを集めたマーケットプレイス（名前�
 - **tool-hints**: 止めて代わりを案内するだけで、コマンドを書き換えない（`grep`と`rg`などは方言が違い、結果が静かに変わるため）。誤検出を見つけたらテストを足して直す。
 - **vp-reporter / vv-reporter**: `hooks/`の`register.ts`、`voice-done.ts`、`hooks.json`と`tests/voice-done.test.ts`は2つで同じ中身にする（`check-shared.sh`が照合する）。違いは`hooks/config.ts`だけに置く。キャラクターの口調ファイル（`skills/<name>/characters/*.md`）には、ターン終了時に最初に読む`- 完了の文: 〜`の行を書く。
 - **vp-reporter / vv-reporterの`SKILL.md`**: Claude Code以外のエージェントでも使うので、標準（Agent Skills）の機能だけで成り立つように書く。`` !`...` ``での口調の埋め込みはClaude Code向けの最適化で、埋め込まれないときはエージェントがスクリプトを実行する。その手順は埋め込みの後ろの別の節に置く（前に置くと、Claudeが埋め込み済みでもスクリプトを実行した）。2つの`SKILL.md`は対称に直し、Claude CodeとCodexの両方で確かめる。
+- **vp-reporter / vv-reporterの`.codex-plugin/plugin.json`**: Claude用の`plugin.json`と同じ内容に、空の`hooks`を足したもの。これがないと、CodexがMod用の`hooks/hooks.json`を読もうとして警告を出す。`version`などは両方を一緒に変える（`check-shared.sh`が照合する）。
 - **linear-band**: ブランチは`$.session.cwd()`（Claudeのシェルの`cd`に追従する）のフォルダで調べる。`"."`は起動したフォルダのままで、`git worktree add`して`cd`する使い方では課題が出ない。`session.start`の時点ではMCPサーバーがまだつながっていないので、`$.mcp.call`の前に`$.mcp.connect`する。

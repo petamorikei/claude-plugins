@@ -11,4 +11,13 @@ for file in hooks/voice-done.ts hooks/register.ts hooks/hooks.json tests/voice-d
     status=1
   fi
 done
+# Codex用のplugin.jsonは、Claude用と同じ内容に「フックなし」を足したもの。
+# これがないと、CodexがClaude Code用のhooks/hooks.jsonを読もうとして警告を出す。
+for plugin in vp-reporter vv-reporter; do
+  if ! diff <(jq -S '. + {hooks: {hooks: {}}}' "plugins/$plugin/.claude-plugin/plugin.json") \
+    <(jq -S . "plugins/$plugin/.codex-plugin/plugin.json") >&2; then
+    echo "plugins/${plugin}の.claude-plugin/plugin.jsonと.codex-plugin/plugin.jsonがずれています。versionなどを両方で揃えてください。" >&2
+    status=1
+  fi
+done
 exit $status
