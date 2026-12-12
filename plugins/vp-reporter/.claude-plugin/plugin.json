@@ -1,6 +1,6 @@
 {
   "name": "vp-reporter",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Reports progress and results by voice through vpsay (VOICEPEAK). Installed as a Claude Code plugin, it also reads out a completion line and a summary of the answer when a turn ends",
   "author": {
     "name": "petamorikei"

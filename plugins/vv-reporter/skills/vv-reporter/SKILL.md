@@ -5,18 +5,25 @@ description: vvsayコマンド（VOICEVOX）を使用して作業の進捗と結
 allowed-tools: Bash(vvsay --bg --queue *) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh)
 argument-hint: "報告メッセージ"
 license: MIT
+compatibility: Requires vvsay (voicevox-cli) with VOICEVOX CORE set up. Where the agent sandboxes shell commands, vvsay has to run outside the sandbox.
 ---
 
 # VV Reporter スキル
 
-このスキルは、Claudeが作業中に重要なタイミングで進捗状況や結果をvvsayコマンド（VOICEVOX）を使って音声で報告することを可能にします。
+このスキルは、エージェントが作業中に重要なタイミングで進捗状況や結果をvvsayコマンド（VOICEVOX）を使って音声で報告することを可能にします。
 報告文は、vvsay に設定されている読み上げキャラクターの口調で作ります。
 
 ## 現在のキャラクターと口調
 
-以下はスキルの読み込み時に vvsay の設定（`default_preset`）から自動で取得したものです。報告文はこの口調で作ってください。
+以下は、vvsayの設定（`default_preset`）から調べた現在のキャラクターと口調です。報告文はこの口調で作ってください。
 
 !`bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh`
+
+## 口調が表示されていない場合
+
+上に「現在のキャラクター: 〜」の行や警告が表示されていれば、この節は読み飛ばしてください。
+
+コマンドの行だけが見える場合は、エージェントが口調の自動表示に対応していません。最初の報告の前に1回だけ、このスキルのフォルダにある`scripts/voice-profile.sh`を`bash`で実行し、出力された口調に従ってください。
 
 ## いつこのスキルを使うか
 

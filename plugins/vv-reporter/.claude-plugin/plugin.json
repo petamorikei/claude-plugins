@@ -1,6 +1,6 @@
 {
   "name": "vv-reporter",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Reports progress and results by voice through vvsay (VOICEVOX). Installed as a Claude Code plugin, it also reads out a completion line and a summary of the answer when a turn ends",
   "author": {
     "name": "petamorikei"

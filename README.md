@@ -11,7 +11,7 @@ petamorikei's plugins for Claude. The repository is also a Claude Code plugin ma
 | [vv-reporter](plugins/vv-reporter/) | Skill + Mod | Reports progress and results by voice through vvsay (VOICEVOX). When a turn ends, it reads out a completion line and a summary of the answer                    |
 | [linear-band](plugins/linear-band/) | Mod         | Shows the Linear issue named in the current branch in a band above the prompt                                                                                   |
 
-A mod is a plugin with hooks (TypeScript under `hooks/`) that change how Claude Code behaves or looks, so it runs only in Claude Code. A skill works in other AI tools too. Each plugin's README lists what it needs and how to use it; the reporter skills speak and write Japanese.
+A mod is a plugin with hooks (TypeScript under `hooks/`) that change how Claude Code behaves or looks, so it runs only in Claude Code. The skills follow the [Agent Skills](https://agentskills.io/) format, so they can be installed in other AI agents too. Each plugin's README lists what it needs, how to use it, and which agents it has been tried with; the reporter skills speak and write Japanese.
 
 ## Install
 
@@ -46,7 +46,16 @@ Declared in `~/.claude/settings.json`, the marketplace and its enabled plugins i
 }
 ```
 
-### Skills only (other AI tools)
+### Codex
+
+Codex reads this marketplace too, but only the skills work there. See each reporter's README for the sandbox rule it needs:
+
+```bash
+codex plugin marketplace add petamorikei/claude-plugins
+codex plugin add vp-reporter@petamorikei
+```
+
+### Skills only (other AI agents)
 
 The vp-reporter and vv-reporter skills also install with `gh skill`. This installs the skill alone, without the mod that speaks when a turn ends:
 

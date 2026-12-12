@@ -5,18 +5,25 @@ description: vpsayコマンド（VOICEPEAK）を使用して作業の進捗と�
 allowed-tools: Bash(vpsay --bg --queue *) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh)
 argument-hint: "報告メッセージ"
 license: MIT
+compatibility: Requires vpsay (voicepeak-cli) with VOICEPEAK installed. Where the agent sandboxes shell commands, vpsay has to run outside the sandbox.
 ---
 
 # VP Reporter スキル
 
-このスキルは、Claudeが作業中に重要なタイミングで進捗状況や結果をvpsayコマンド（VOICEPEAK）を使って音声で報告することを可能にします。
+このスキルは、エージェントが作業中に重要なタイミングで進捗状況や結果をvpsayコマンド（VOICEPEAK）を使って音声で報告することを可能にします。
 報告文は、vpsay に設定されている読み上げナレーターの口調で作ります。
 
 ## 現在のナレーターと口調
 
-以下はスキルの読み込み時に vpsay の設定（`default_preset`）から自動で取得したものです。報告文はこの口調で作ってください。
+以下は、vpsayの設定（`default_preset`）から調べた現在のナレーターと口調です。報告文はこの口調で作ってください。
 
 !`bash ${CLAUDE_SKILL_DIR}/scripts/voice-profile.sh`
+
+## 口調が表示されていない場合
+
+上に「現在のナレーター: 〜」の行や警告が表示されていれば、この節は読み飛ばしてください。
+
+コマンドの行だけが見える場合は、エージェントが口調の自動表示に対応していません。最初の報告の前に1回だけ、このスキルのフォルダにある`scripts/voice-profile.sh`を`bash`で実行し、出力された口調に従ってください。
 
 ## いつこのスキルを使うか
 
